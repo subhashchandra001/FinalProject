@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /root/catkin_wsp1/install/setup.sh

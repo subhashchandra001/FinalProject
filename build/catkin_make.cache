@@ -1,0 +1,2 @@
+project1_pkg:project2_pkg:smart_tourbot_pkg
+-DCATKIN_DEVEL_PREFIX=/root/catkin_wsp1/devel -DCMAKE_INSTALL_PREFIX=/root/catkin_wsp1/install -G Unix Makefiles

@@ -1,0 +1,8 @@
+prefix=/root/catkin_wsp1/install
+
+Name: smart_turtlebot_pkg
+Description: Description of smart_turtlebot_pkg
+Version: 0.0.0
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 

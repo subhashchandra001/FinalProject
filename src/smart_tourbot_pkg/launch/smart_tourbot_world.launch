@@ -1,0 +1,73 @@
+<launch>
+  <!-- Use simulation time from Gazebo -->
+  <param name="/use_sim_time" value="true" />
+
+  <!-- 1) Base world:
+         Reuse the copied Project 1 world launch:
+         - Starts Gazebo
+         - Spawns TurtleBot 2
+         - Starts depthimage_to_laserscan, cmd_vel_mux, etc.
+         NOTE: We DO NOT start any reactive_controller there.
+  -->
+  <include file="$(find smart_tourbot_pkg)/launch/project1_world.launch" />
+
+  <!-- 2) SMART-TourBot deliberative nodes -->
+
+  <!-- Semantic world model (graph of REPF/DEH) -->
+  <node pkg="smart_tourbot_pkg"
+        type="world_model.py"
+        name="world_model"
+        output="screen">
+    <!-- Make RViz & TF happy: publish markers in odom frame -->
+    <param name="frame_id" value="odom"/>
+  </node>
+
+  <!-- A* route planner: /tour_goal -> /planned_path -->
+  <node pkg="smart_tourbot_pkg"
+        type="route_planner.py"
+        name="route_planner"
+        output="screen">
+    <!-- Plan and publish /planned_path in odom frame -->
+    <param name="frame_id" value="odom"/>
+  </node>
+
+  <!-- Tour executor: sequences highlights, sends goals to planner -->
+  <node pkg="smart_tourbot_pkg"
+        type="tour_executor.py"
+        name="tour_executor"
+        output="screen" />
+
+  <!-- Path follower: follows /planned_path using /odom, publishes /cmd_vel_nav -->
+  <node pkg="smart_tourbot_pkg"
+        type="path_follower.py"
+        name="path_follower"
+        output="screen" />
+
+  <!-- 3) Hybrid reactive controller (FINAL PROJECT VERSION)
+         - Reads /cmd_vel_nav (from path_follower)
+         - Reads /cmd_vel_teleop (from teleop)
+         - Reads /scan, bumper, odom
+         - Outputs /mobile_base/commands/velocity
+  -->
+  <node pkg="smart_tourbot_pkg"
+        type="reactive_controller.py"
+        name="reactive_controller"
+        output="screen" />
+
+  <!-- 4) Optional: keyboard teleop, remapped to /cmd_vel_teleop -->
+  <node pkg="turtlebot_teleop"
+        type="turtlebot_teleop_key"
+        name="teleop"
+        output="screen">
+    <remap from="cmd_vel" to="cmd_vel_teleop" />
+  </node>
+
+  <!-- 5) RViz for visualization (semantic graph + planned path + robot) -->
+  <node pkg="rviz"
+        type="rviz"
+        name="rviz"
+        args="-d $(find smart_tourbot_pkg)/rviz/smart_tourbot.rviz"
+        output="screen" />
+
+</launch>
+
